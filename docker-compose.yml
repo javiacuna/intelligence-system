@@ -1,0 +1,89 @@
+# Everything with one command:  docker compose up --build     (or ./run.sh, which also waits and checks)
+#   API      → http://localhost:8000/docs
+#   Phoenix  → http://localhost:6006
+#   Chroma   → http://localhost:8001    (only for debugging; the services use the internal network)
+#   Redis    → localhost:6380           (6380, not 6379: it does not clash with another local Redis)
+# Host ports are configurable in .env (API_HOST_PORT, PHOENIX_HOST_PORT, CHROMA_HOST_PORT, REDIS_HOST_PORT)
+# More workers:  docker compose up --build --scale worker=3
+#
+# Startup order: redis + chroma + phoenix → ingest (indexes knowledge/, then exits) → api + worker
+
+x-app: &app
+  build: .
+  image: intelligence-system:latest
+  env_file:
+    - path: .env                       # your settings and keys (copy .env.example)
+      required: false
+    - path: ${EXTRA_ENV_FILE:-.env}    # ./run.sh --offline adds config/offline.env (no API keys needed)
+      required: false
+  environment: &app-env
+    REDIS_URL: redis://redis:6379/0
+    CHROMA_URL: http://chroma:8000
+    PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006
+  restart: unless-stopped
+
+services:
+  redis:
+    image: redis:8.2                   # includes the Search and JSON modules: both checkpointers work
+    command: ["redis-server", "--appendonly", "yes"]   # AOF: jobs, conversations and checkpoints survive restarts
+    ports: ["${REDIS_HOST_PORT:-6380}:6379"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  chroma:
+    image: chromadb/chroma:${CHROMA_VERSION:-1.5.9}   # same version as the Python client (requirements.txt)
+    ports: ["${CHROMA_HOST_PORT:-8001}:8000"]
+    volumes: ["chroma-data:/data"]
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+
+  phoenix:
+    image: arizephoenix/phoenix:${PHOENIX_VERSION:-21.0.0}
+    ports: ["${PHOENIX_HOST_PORT:-6006}:6006"]
+    volumes: ["phoenix-data:/mnt/data"]
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data   # SQLite in a volume: the traces survive a restart
+      # Since Phoenix 21 the Docker image turns authentication on by default (it listens on all interfaces):
+      # without this, the exporter and the GraphQL API get 401. Local stack only; with a public Phoenix, use
+      # PHOENIX_ENABLE_AUTH=true and PHOENIX_API_KEY in the services.
+      PHOENIX_ENABLE_AUTH: "false"
+
+  ingest:                              # one-shot: incremental, so it only embeds new or changed documents
+    <<: *app
+    command: ["python", "scripts/ingest.py"]
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      redis: {condition: service_healthy}
+      chroma: {condition: service_started}   # the script retries until Chroma accepts connections
+
+  api:
+    <<: *app
+    environment:
+      <<: *app-env
+      RUN_WORKER_IN_API: "false"       # the API only enqueues; the worker service runs the agents
+    ports: ["${API_HOST_PORT:-8000}:8000"]
+    volumes: ["./results:/srv/results"]   # ./run.sh scenarios writes its report straight to the repo
+    depends_on:
+      redis: {condition: service_healthy}
+      phoenix: {condition: service_started}
+      ingest: {condition: service_completed_successfully}
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      disable: true
+    depends_on:
+      redis: {condition: service_healthy}
+      phoenix: {condition: service_started}
+      ingest: {condition: service_completed_successfully}
+
+volumes:
+  redis-data:
+  chroma-data:
+  phoenix-data:

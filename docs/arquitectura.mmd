@@ -1,0 +1,14 @@
+flowchart LR
+    C([Cliente / Swagger]) -->|"POST /tasks<br/>(conversation_id opcional)"| API["FastAPI async<br/>valida con Pydantic<br/>solo encola"]
+    C -->|"GET /tasks/{id}<br/>GET /conversations/{id}"| API
+    R([Revisor humano]) -->|"POST /tasks/{id}/approve"| API
+    API -->|"job PENDING + lock de la conversación<br/>RPUSH jobs:queue"| REDIS[("Redis 8<br/>jobs · cola · checkpoints<br/>manifiesto del RAG")]
+    REDIS -->|"BLPOP"| W["Worker<br/>(N corrutinas)"]
+    W -->|"ainvoke / Command(resume)<br/>thread_id = conversation_id"| G["Grafo de la tarea<br/>riesgo · HITL · supervisor"]
+    G <-->|"AsyncRedisCheckpointer"| REDIS
+    G -->|"search_knowledge_base"| KB["RAG híbrido<br/>embeddings + BM25 + RRF"]
+    KB <-->|"AsyncHttpClient"| CH[("Chroma<br/>(o Pinecone)")]
+    G -->|"LLM"| GEM["Gemini"]
+    I["ingest (one-shot)"] -->|"chunks nuevos o cambiados"| CH
+    G -.->|"OpenTelemetry"| P["Arize Phoenix<br/>trazas · sesiones · costo · p95"]
+    W -.-> P

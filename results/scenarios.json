@@ -1,0 +1,725 @@
+{
+  "started_at": "2026-11-29T17:50:38+00:00",
+  "models": {
+    "provider": "gemini",
+    "supervisor": [
+      "gemini-3.8-flash",
+      "gemini-flash-lite-latest"
+    ],
+    "workers": [
+      "gemini-flash-lite-latest"
+    ],
+    "embeddings": "gemini-embedding-001"
+  },
+  "knowledge": {
+    "store": "chroma",
+    "collection": "productos",
+    "chunks": 40,
+    "vectors": 40,
+    "ready": true,
+    "embedding_model": "gemini-embedding-001"
+  },
+  "scenarios": [
+    {
+      "name": "rag",
+      "title": "Pregunta de documentación (solo RAG)",
+      "seconds": 268.9,
+      "expected_kinds": [
+        "RETRIEVER",
+        "EMBEDDING",
+        "LLM",
+        "TOOL"
+      ],
+      "checks": [
+        {
+          "check": "terminó DONE",
+          "ok": true
+        },
+        {
+          "check": "usó el agente de conocimiento",
+          "ok": true
+        },
+        {
+          "check": "no pidió reseñas ni precios",
+          "ok": true
+        },
+        {
+          "check": "cita fuentes de la ficha",
+          "ok": true
+        },
+        {
+          "check": "trazado en Phoenix",
+          "ok": true
+        },
+        {
+          "check": "spans RETRIEVER en la traza",
+          "ok": true
+        },
+        {
+          "check": "spans EMBEDDING en la traza",
+          "ok": true
+        },
+        {
+          "check": "spans LLM en la traza",
+          "ok": true
+        },
+        {
+          "check": "spans TOOL en la traza",
+          "ok": true
+        }
+      ],
+      "jobs": [
+        {
+          "job_id": "0fe5d26f-bffd-4723-8e56-09ebc228326b",
+          "conversation_id": "0fe5d26f-bffd-4723-8e56-09ebc228326b",
+          "task": "¿Cuánto dura la batería de los SoundMax Pro con la cancelación de ruido activada y qué resistencia al agua tienen?",
+          "status": "DONE",
+          "flow": [
+            "knowledge",
+            "synthesizer",
+            "FINISH"
+          ],
+          "sources": [
+            "Ficha técnica SoundMax Pro › Batería y carga",
+            "Ficha técnica SoundMax Pro › Sonido y cancelación de ruido",
+            "Ficha técnica SoundMax Pro › Diseño y resistencia"
+          ],
+          "answer": "La batería de los SoundMax Pro dura hasta 24 horas con la cancelación de ruido activada [1]. En cuanto a su resistencia al agua, no poseen certificación de resistencia al agua ni al sudor (carecen de clasificación IPX) y no se recomiendan para entrenar ni para usar bajo la lluvia [3].\n\nFuentes:\n[1] Ficha técnica SoundMax Pro › Batería y carga\n[3] Ficha técnica SoundMax Pro › Diseño y resistencia",
+          "approvals": [],
+          "error": null,
+          "run_seconds": 268.843,
+          "trace_ids": [
+            "3d67dea4b6e9928c4e61a9bf2c1377d0"
+          ],
+          "traces": [
+            {
+              "trace_id": "3d67dea4b6e9928c4e61a9bf2c1377d0",
+              "latency_s": 268.84,
+              "spans": 48,
+              "errors": 6,
+              "kinds": {
+                "chain": 34,
+                "llm": 9,
+                "agent": 2,
+                "embedding": 1,
+                "retriever": 1,
+                "tool": 1
+              },
+              "session": "0fe5d26f-bffd-4723-8e56-09ebc228326b",
+              "prompt_tokens": 4772,
+              "completion_tokens": 591,
+              "cost_usd": 0.002909
+            }
+          ]
+        }
+      ],
+      "span_kinds": {
+        "CHAIN": 34,
+        "LLM": 9,
+        "AGENT": 2,
+        "EMBEDDING": 1,
+        "RETRIEVER": 1,
+        "TOOL": 1
+      }
+    },
+    {
+      "name": "market",
+      "title": "Reseñas y precios (sin RAG)",
+      "seconds": 62.6,
+      "expected_kinds": [
+        "LLM",
+        "TOOL"
+      ],
+      "checks": [
+        {
+          "check": "terminó DONE",
+          "ok": true
+        },
+        {
+          "check": "investigador y analista",
+          "ok": true
+        },
+        {
+          "check": "no consultó la documentación",
+          "ok": true
+        },
+        {
+          "check": "trazado en Phoenix",
+          "ok": true
+        },
+        {
+          "check": "spans LLM en la traza",
+          "ok": true
+        },
+        {
+          "check": "spans TOOL en la traza",
+          "ok": true
+        }
+      ],
+      "jobs": [
+        {
+          "job_id": "ece75625-dbd8-4f5b-b1bf-ceb6c88995a4",
+          "conversation_id": "ece75625-dbd8-4f5b-b1bf-ceb6c88995a4",
+          "task": "¿Qué opinan los clientes de los AudioZen X y en qué tienda están más baratos?",
+          "status": "DONE",
+          "flow": [
+            "researcher",
+            "analyst",
+            "synthesizer",
+            "FINISH"
+          ],
+          "sources": [],
+          "answer": "Los clientes tienen una percepción mixta sobre los auriculares AudioZen X, con un puntaje promedio de 2,8 sobre 5 y opiniones divididas en partes iguales: 33,3% positivas y 33,3% negativas. Entre los aspectos más elogiados destacan el precio, el sonido y la comodidad, aunque esta última también figura de forma contradictoria entre las críticas principales, junto con la durabilidad. \nEn cuanto a su precio, se encuentran más baratos en la tienda MegaStore, a un valor de $85.000.\nComo recomendación, aunque su precio es atractivo, conviene tener en cuenta que las opiniones sobre su comodidad y durabilidad son sumamente divididas.",
+          "approvals": [],
+          "error": null,
+          "run_seconds": 62.335,
+          "trace_ids": [
+            "243b14f9eeaaa13deb48423442818059"
+          ],
+          "traces": [
+            {
+              "trace_id": "243b14f9eeaaa13deb48423442818059",
+              "latency_s": 62.32,
+              "spans": 71,
+              "errors": 4,
+              "kinds": {
+                "chain": 50,
+                "llm": 11,
+                "agent": 4,
+                "tool": 4,
+                "retriever": 2
+              },
+              "session": "ece75625-dbd8-4f5b-b1bf-ceb6c88995a4",
+              "prompt_tokens": 6476,
+              "completion_tokens": 1041,
+              "cost_usd": 0.004545
+            }
+          ]
+        }
+      ],
+      "span_kinds": {
+        "CHAIN": 50,
+        "LLM": 11,
+        "AGENT": 4,
+        "TOOL": 4,
+        "RETRIEVER": 2
+      }
+    },
+    {
+      "name": "mixed",
+      "title": "Mercado + documentación en la misma pregunta",
+      "seconds": 401.9,
+      "expected_kinds": [
+        "RETRIEVER",
+        "LLM",
+        "TOOL"
+      ],
+      "checks": [
+        {
+          "check": "terminó DONE",
+          "ok": true
+        },
+        {
+          "check": "todos los especialistas",
+          "ok": true
+        },
+        {
+          "check": "cita la documentación",
+          "ok": true
+        },
+        {
+          "check": "trazado en Phoenix",
+          "ok": true
+        },
+        {
+          "check": "spans RETRIEVER en la traza",
+          "ok": true
+        },
+        {
+          "check": "spans LLM en la traza",
+          "ok": true
+        },
+        {
+          "check": "spans TOOL en la traza",
+          "ok": true
+        }
+      ],
+      "jobs": [
+        {
+          "job_id": "386d7cba-f15b-4c99-a555-de3f06ea672a",
+          "conversation_id": "386d7cba-f15b-4c99-a555-de3f06ea672a",
+          "task": "Para el gimnasio, ¿me conviene más SoundMax Pro o AudioZen X? Tené en cuenta qué dicen las reseñas, el precio y la resistencia al sudor de cada uno.",
+          "status": "DONE",
+          "flow": [
+            "researcher",
+            "analyst",
+            "knowledge",
+            "synthesizer",
+            "FINISH"
+          ],
+          "sources": [
+            "Ficha técnica SoundMax Pro › Diseño y resistencia",
+            "Ficha técnica AudioZen X › Diseño y resistencia",
+            "Garantía SoundMax Pro › Qué no cubre",
+            "Ficha técnica SoundMax Pro › Introducción",
+            "Garantía AudioZen X › Qué no cubre",
+            "Preguntas frecuentes de soporte técnico › Limpieza general",
+            "Ficha técnica AudioZen X › Introducción",
+            "Ficha técnica AudioZen X › Conectividad",
+            "Ficha técnica AudioZen X › En la caja",
+            "Ficha técnica SoundMax Pro › Conectividad"
+          ],
+          "answer": "Para el gimnasio, el **AudioZen X** es el único apto, ya que cuenta con certificación IPX4 de resistencia al sudor y salpicaduras [2], mientras que el **SoundMax Pro** no tiene certificación IPX y no se recomienda para entrenar [1]. \n\nEn cuanto a precio y reseñas, el **AudioZen X** tiene un precio promedio de $88.666,67 ($85.000 mínimo) [analisis], puntaje promedio de 2,83/5 y opiniones divididas en comodidad y durabilidad [analisis]. El **SoundMax Pro** es más caro ($182.000 promedio, $175.000 mínimo) [analisis] y mejor valorado (4,17/5) [analisis], destacando en sonido, batería y comodidad [analisis], pero sus daños por sudor no están cubiertos por la garantía [3].\n\nAunque el SoundMax Pro tiene mejores reseñas y calidad general, para uso en el gimnasio te conviene el AudioZen X porque resiste el sudor sin invalidar la garantía.\n\nFuentes:\n[1] Ficha técnica SoundMax Pro › Diseño y resistencia\n[2] Ficha técnica AudioZen X › Diseño y resistencia\n[3] Garantía SoundMax Pro › Qué no cubre",
+          "approvals": [],
+          "error": null,
+          "run_seconds": 401.608,
+          "trace_ids": [
+            "9cc53b7f4f6907102f02b751028351eb"
+          ],
+          "traces": [
+            {
+              "trace_id": "9cc53b7f4f6907102f02b751028351eb",
+              "latency_s": 401.46,
+              "spans": 146,
+              "errors": 10,
+              "kinds": {
+                "chain": 91,
+                "llm": 21,
+                "tool": 12,
+                "agent": 10,
+                "retriever": 8,
+                "embedding": 4
+              },
+              "session": "386d7cba-f15b-4c99-a555-de3f06ea672a",
+              "prompt_tokens": 20813,
+              "completion_tokens": 2083,
+              "cost_usd": 0.011451
+            }
+          ]
+        }
+      ],
+      "span_kinds": {
+        "CHAIN": 91,
+        "LLM": 21,
+        "TOOL": 12,
+        "AGENT": 10,
+        "RETRIEVER": 8,
+        "EMBEDDING": 4
+      }
+    },
+    {
+      "name": "follow-up",
+      "title": "Conversación de dos turnos (memoria en el checkpointer)",
+      "seconds": 60.7,
+      "expected_kinds": [
+        "RETRIEVER"
+      ],
+      "checks": [
+        {
+          "check": "los dos turnos DONE",
+          "ok": true
+        },
+        {
+          "check": "misma conversación",
+          "ok": true
+        },
+        {
+          "check": "el 2.º turno encontró la política de AudioWorld",
+          "ok": true
+        },
+        {
+          "check": "trazado en Phoenix",
+          "ok": true
+        },
+        {
+          "check": "spans RETRIEVER en la traza",
+          "ok": true
+        },
+        {
+          "check": "una sola sesión en Phoenix",
+          "ok": true
+        }
+      ],
+      "jobs": [
+        {
+          "job_id": "6753a29f-dcfc-4b65-8a75-b4a1aba0b70b",
+          "conversation_id": "6753a29f-dcfc-4b65-8a75-b4a1aba0b70b",
+          "task": "¿Qué garantía tienen los AudioZen X? ¿Cubre las bisagras?",
+          "status": "DONE",
+          "flow": [
+            "knowledge",
+            "synthesizer",
+            "FINISH"
+          ],
+          "sources": [
+            "Garantía AudioZen X › Qué cubre",
+            "Garantía AudioZen X › Qué no cubre",
+            "Garantía AudioZen X › Plazo",
+            "Garantía AudioZen X › Cómo hacer un reclamo"
+          ],
+          "answer": "Los auriculares AudioZen X tienen una garantía de 6 meses desde la fecha de compra, la cual se puede extender a 12 meses en total si se registra el producto en su web dentro de los 30 días posteriores a la adquisición [3]. \n\nLa garantía sí cubre las roturas de las bisagras por defecto de fabricación, siempre y cuando el servicio técnico confirme que no existieron golpes ni un uso forzado [1]. Sin embargo, no se cubren las bisagras o la diadema si se rompen debido a caídas, golpes o por forzar su apertura [2].\n\nFuentes:\n[1] Garantía AudioZen X › Qué cubre\n[2] Garantía AudioZen X › Qué no cubre\n[3] Garantía AudioZen X › Plazo",
+          "approvals": [],
+          "error": null,
+          "run_seconds": 29.142,
+          "trace_ids": [
+            "56348fda3c22d07f1a7febf5d2a54cc0"
+          ],
+          "traces": [
+            {
+              "trace_id": "56348fda3c22d07f1a7febf5d2a54cc0",
+              "latency_s": 29.15,
+              "spans": 42,
+              "errors": 0,
+              "kinds": {
+                "chain": 31,
+                "llm": 6,
+                "agent": 2,
+                "embedding": 1,
+                "retriever": 1,
+                "tool": 1
+              },
+              "session": "6753a29f-dcfc-4b65-8a75-b4a1aba0b70b",
+              "prompt_tokens": 4898,
+              "completion_tokens": 708,
+              "cost_usd": 0.003239
+            }
+          ]
+        },
+        {
+          "job_id": "1e28a9a2-2842-4507-a71b-3a8455d9995f",
+          "conversation_id": "6753a29f-dcfc-4b65-8a75-b4a1aba0b70b",
+          "task": "¿Y si los compro en AudioWorld, cuántos días tengo para devolverlos?",
+          "status": "DONE",
+          "flow": [
+            "knowledge",
+            "synthesizer",
+            "FINISH"
+          ],
+          "sources": [
+            "Políticas de cambio y devolución de las tiendas › MegaStore",
+            "Políticas de cambio y devolución de las tiendas › TecnoShop",
+            "Políticas de cambio y devolución de las tiendas › Introducción",
+            "Políticas de cambio y devolución de las tiendas › AudioWorld"
+          ],
+          "answer": "Si comprás los auriculares AudioZen X en la tienda AudioWorld, tenés 10 días corridos para realizar la devolución, que corresponde al mínimo legal [4]. Si el producto se abrió y está en buen estado, se cobra un cargo de reposición del 10 % [4].\n\nFuentes:\n[4] Políticas de cambio y devolución de las tiendas › AudioWorld",
+          "approvals": [],
+          "error": null,
+          "run_seconds": 30.364,
+          "trace_ids": [
+            "876517ae1c281f2a6ce86dcccd64fc34"
+          ],
+          "traces": [
+            {
+              "trace_id": "876517ae1c281f2a6ce86dcccd64fc34",
+              "latency_s": 30.36,
+              "spans": 42,
+              "errors": 0,
+              "kinds": {
+                "chain": 31,
+                "llm": 6,
+                "agent": 2,
+                "embedding": 1,
+                "retriever": 1,
+                "tool": 1
+              },
+              "session": "6753a29f-dcfc-4b65-8a75-b4a1aba0b70b",
+              "prompt_tokens": 5613,
+              "completion_tokens": 524,
+              "cost_usd": 0.002994
+            }
+          ]
+        }
+      ],
+      "span_kinds": {
+        "CHAIN": 62,
+        "LLM": 12,
+        "AGENT": 4,
+        "EMBEDDING": 2,
+        "RETRIEVER": 2,
+        "TOOL": 2
+      }
+    },
+    {
+      "name": "hitl",
+      "title": "Tarea crítica con aprobación humana",
+      "seconds": 107.4,
+      "expected_kinds": [
+        "RETRIEVER",
+        "LLM"
+      ],
+      "checks": [
+        {
+          "check": "pasó por WAITING_APPROVAL",
+          "ok": true
+        },
+        {
+          "check": "aprobada y DONE",
+          "ok": true
+        },
+        {
+          "check": "analizó los 3 productos",
+          "ok": true
+        },
+        {
+          "check": "trazado en Phoenix",
+          "ok": true
+        },
+        {
+          "check": "spans RETRIEVER en la traza",
+          "ok": true
+        },
+        {
+          "check": "spans LLM en la traza",
+          "ok": true
+        }
+      ],
+      "jobs": [
+        {
+          "job_id": "f27354d2-fa0e-406b-87dd-c44f946d022d",
+          "conversation_id": "f27354d2-fa0e-406b-87dd-c44f946d022d",
+          "task": "Armá un ranking de SoundMax Pro, AudioZen X y BassBoom 3 según las reseñas y el precio, y decime cuántos meses de garantía tiene cada uno.",
+          "status": "DONE",
+          "flow": [
+            "researcher",
+            "analyst",
+            "knowledge",
+            "synthesizer",
+            "FINISH"
+          ],
+          "sources": [
+            "Garantía SoundMax Pro › Plazo",
+            "Garantía AudioZen X › Plazo",
+            "Garantía BassBoom 3 › Plazo",
+            "Garantía SoundMax Pro › Qué cubre",
+            "Garantía AudioZen X › Cómo hacer un reclamo",
+            "Garantía BassBoom 3 › Cómo hacer un reclamo",
+            "Garantía BassBoom 3 › Qué cubre",
+            "Garantía SoundMax Pro › Cómo hacer un reclamo",
+            "Garantía SoundMax Pro › Qué no cubre",
+            "Garantía AudioZen X › Qué cubre"
+          ],
+          "answer": "Ranking basado en reseñas y precio (del mejor al peor valorado):\n1. **BassBoom 3**: Puntaje promedio de 4,0 estrellas, sentimiento de 0,67 y precio promedio de $117.500 (mínimo de $115.000). Garantía: 18 meses [3].\n2. **SoundMax Pro**: Puntaje promedio de 4,17 estrellas, sentimiento de 0,33 y precio promedio de $182.000 (mínimo de $175.000). Garantía: 12 meses [1].\n3. **AudioZen X**: Puntaje promedio de 2,83 estrellas, sentimiento de 0,0 y precio promedio de $88.666,67 (mínimo de $85.000). Garantía: 6 meses (extensible a 12 meses registrándolo en su web dentro de los 30 días) [2].\n\nRecomendamos el BassBoom 3 por ofrecer la mejor relación entre satisfacción de los usuarios, precio accesible y el mayor plazo de garantía.\n\nFuentes:\n[1] Garantía SoundMax Pro › Plazo\n[2] Garantía AudioZen X › Plazo\n[3] Garantía BassBoom 3 › Plazo",
+          "approvals": [
+            "execution"
+          ],
+          "error": null,
+          "run_seconds": 106.354,
+          "trace_ids": [
+            "fbc08a28bf179e9c25a7d0a0bb389e4f",
+            "12c9e8921d65e446ba72d01a9e379d0b"
+          ],
+          "traces": [
+            {
+              "trace_id": "fbc08a28bf179e9c25a7d0a0bb389e4f",
+              "latency_s": 0.03,
+              "spans": 5,
+              "errors": 0,
+              "kinds": {
+                "chain": 5
+              },
+              "session": "f27354d2-fa0e-406b-87dd-c44f946d022d",
+              "prompt_tokens": 0,
+              "completion_tokens": 0,
+              "cost_usd": 0
+            },
+            {
+              "trace_id": "12c9e8921d65e446ba72d01a9e379d0b",
+              "latency_s": 106.31,
+              "spans": 130,
+              "errors": 0,
+              "kinds": {
+                "chain": 81,
+                "tool": 15,
+                "llm": 14,
+                "retriever": 9,
+                "agent": 8,
+                "embedding": 3
+              },
+              "session": "f27354d2-fa0e-406b-87dd-c44f946d022d",
+              "prompt_tokens": 17841,
+              "completion_tokens": 2452,
+              "cost_usd": 0.011482
+            }
+          ]
+        }
+      ],
+      "span_kinds": {
+        "CHAIN": 86,
+        "TOOL": 15,
+        "LLM": 14,
+        "RETRIEVER": 9,
+        "AGENT": 8,
+        "EMBEDDING": 3
+      }
+    },
+    {
+      "name": "delivery",
+      "title": "Envío por email (aprobación de la entrega)",
+      "seconds": 30.3,
+      "expected_kinds": [
+        "RETRIEVER"
+      ],
+      "checks": [
+        {
+          "check": "aprobación de la entrega",
+          "ok": true
+        },
+        {
+          "check": "entregado",
+          "ok": true
+        },
+        {
+          "check": "trazado en Phoenix",
+          "ok": true
+        },
+        {
+          "check": "spans RETRIEVER en la traza",
+          "ok": true
+        }
+      ],
+      "jobs": [
+        {
+          "job_id": "5e7ec5a4-8c01-4e2e-9e47-544e72405968",
+          "conversation_id": "5e7ec5a4-8c01-4e2e-9e47-544e72405968",
+          "task": "Resumí la política de devoluciones de TecnoShop, AudioWorld y MegaStore para los SoundMax Pro.",
+          "status": "DONE",
+          "flow": [
+            "knowledge",
+            "synthesizer",
+            "FINISH"
+          ],
+          "sources": [
+            "Políticas de cambio y devolución de las tiendas › TecnoShop",
+            "Políticas de cambio y devolución de las tiendas › MegaStore",
+            "Políticas de cambio y devolución de las tiendas › AudioWorld",
+            "Políticas de cambio y devolución de las tiendas › Introducción"
+          ],
+          "answer": "Las políticas de devolución para los SoundMax Pro en cada tienda son:\n\n- **TecnoShop:** Permite devoluciones y cambios dentro de los 30 días corridos desde la entrega, con el producto en su caja y con todos sus accesorios; se reintegra el 100 % por el mismo medio y el envío de la devolución es gratis [1].\n- **AudioWorld:** Ofrece 10 días corridos para la devolución. Si se abrió y está en buen estado, aplica un cargo de reposición del 10 %; el cambio por otro producto es de 30 días sin cargo y el envío corre por cuenta del cliente, salvo falla [3].\n- **MegaStore:** Otorga 15 días corridos para devolución y cambio, requiriendo el producto en su caja, con envío gratis si se gestiona desde la web [2].\n\nFuentes:\n[1] Políticas de cambio y devolución de las tiendas › TecnoShop\n[2] Políticas de cambio y devolución de las tiendas › MegaStore\n[3] Políticas de cambio y devolución de las tiendas › AudioWorld",
+          "approvals": [
+            "delivery"
+          ],
+          "error": null,
+          "run_seconds": 28.839,
+          "trace_ids": [
+            "6d8597b638f24542e276f949eba037fa",
+            "b5118d30567aad0d301950d0e6fdb62c"
+          ],
+          "traces": [
+            {
+              "trace_id": "6d8597b638f24542e276f949eba037fa",
+              "latency_s": 28.81,
+              "spans": 43,
+              "errors": 0,
+              "kinds": {
+                "chain": 32,
+                "llm": 6,
+                "agent": 2,
+                "embedding": 1,
+                "retriever": 1,
+                "tool": 1
+              },
+              "session": "5e7ec5a4-8c01-4e2e-9e47-544e72405968",
+              "prompt_tokens": 5133,
+              "completion_tokens": 793,
+              "cost_usd": 0.003522
+            },
+            {
+              "trace_id": "b5118d30567aad0d301950d0e6fdb62c",
+              "latency_s": 0.03,
+              "spans": 5,
+              "errors": 0,
+              "kinds": {
+                "chain": 5
+              },
+              "session": "5e7ec5a4-8c01-4e2e-9e47-544e72405968",
+              "prompt_tokens": 0,
+              "completion_tokens": 0,
+              "cost_usd": 0
+            }
+          ]
+        }
+      ],
+      "span_kinds": {
+        "CHAIN": 37,
+        "LLM": 6,
+        "AGENT": 2,
+        "EMBEDDING": 1,
+        "RETRIEVER": 1,
+        "TOOL": 1
+      }
+    },
+    {
+      "name": "unknown",
+      "title": "Producto que no está en la documentación",
+      "seconds": 13.1,
+      "expected_kinds": [],
+      "checks": [
+        {
+          "check": "terminó DONE",
+          "ok": true
+        },
+        {
+          "check": "no consulta a los especialistas",
+          "ok": true
+        },
+        {
+          "check": "no usa documentación de otro producto",
+          "ok": true
+        },
+        {
+          "check": "aclara que no tiene datos",
+          "ok": true
+        },
+        {
+          "check": "trazado en Phoenix",
+          "ok": true
+        }
+      ],
+      "jobs": [
+        {
+          "job_id": "5b311b2c-f5c6-421a-a87e-35dab8689c7e",
+          "conversation_id": "5b311b2c-f5c6-421a-a87e-35dab8689c7e",
+          "task": "¿Qué garantía tienen los auriculares SonicWave 9000?",
+          "status": "DONE",
+          "flow": [
+            "synthesizer",
+            "FINISH"
+          ],
+          "sources": [],
+          "answer": "El producto SonicWave 9000 no se encuentra en el catálogo ni en la documentación oficial, por lo que no tenemos datos ni es posible confirmar su garantía. \n\nLos productos disponibles en nuestro catálogo actual son: SoundMax Pro, AudioZen X y BassBoom 3.",
+          "approvals": [],
+          "error": null,
+          "run_seconds": 12.905,
+          "trace_ids": [
+            "026640e190a58db2ccc1cd708d07eb7a"
+          ],
+          "traces": [
+            {
+              "trace_id": "026640e190a58db2ccc1cd708d07eb7a",
+              "latency_s": 12.9,
+              "spans": 19,
+              "errors": 0,
+              "kinds": {
+                "chain": 16,
+                "llm": 3
+              },
+              "session": "5b311b2c-f5c6-421a-a87e-35dab8689c7e",
+              "prompt_tokens": 1938,
+              "completion_tokens": 227,
+              "cost_usd": 0.001149
+            }
+          ]
+        }
+      ],
+      "span_kinds": {
+        "CHAIN": 16,
+        "LLM": 3
+      }
+    }
+  ],
+  "phoenix": {
+    "project": "intelligence-system",
+    "p50_ms": 30361.589,
+    "p95_ms": 500736.02749999997
+  }
+}

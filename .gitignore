@@ -1,0 +1,20 @@
+# Secrets: never pushed
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local data (Phoenix, Chroma when run without Docker)
+phoenix-data/
+chroma-data/
+traces/
+
+# macOS
+.DS_Store

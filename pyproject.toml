@@ -1,0 +1,45 @@
+[project]
+name = "intelligence-system"
+version = "2.0.0"
+description = "Sistema Intelligence de grado de producción: supervisor multi-agente con RAG, API async, checkpoints en Redis y trazas en Phoenix"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Javier Acuña" }]
+# The exact versions are in requirements.txt (what Docker installs); here, the compatible ranges
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "redis>=5",
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "langgraph>=1.0",
+    "langchain-core>=1.0",
+    "langchain-google-genai>=4.0",
+    "langgraph-checkpoint-redis>=0.6",
+    "langchain-text-splitters>=1.0",
+    "rank-bm25>=0.2.2",
+    "chromadb-client>=1.5",
+    "pinecone[asyncio]>=7",
+    "arize-phoenix-otel>=0.10",
+    "openinference-instrumentation-langchain>=0.1.40",
+]
+
+[project.optional-dependencies]
+openai = ["langchain-openai>=1.0"]
+anthropic = ["langchain-anthropic>=1.0"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "fakeredis[lua]>=2.26", "ruff>=0.6", "arize-phoenix>=11"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "ASYNC"]   # ASYNC: blocking calls (requests, time.sleep, open) inside async def
+ignore = ["E731", "ASYNC109"]   # ASYNC109: `timeout` is the BLPOP timeout of Redis, not a wrapper
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["E402", "E501"]                  # report tables
+"app/orchestrator/data/sources.py" = ["E501"]   # sample reviews (data)
+"tests/*" = ["E402"]

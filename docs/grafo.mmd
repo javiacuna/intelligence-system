@@ -1,0 +1,30 @@
+flowchart TD
+    S([START · nueva pregunta]) --> A["assess_risk<br/>política de riesgo en código<br/>(usa la conversación si no hay producto)"]
+    A -->|"crítica: costo estimado ≥ umbral"| E{{"approve_execution<br/>interrupt()"}}
+    A -->|"no crítica"| O
+    E -->|"aprobada"| O
+    E -->|"rechazada"| X([END · REJECTED])
+
+    subgraph O["run_orchestrator · subgrafo con el mismo checkpointer"]
+        direction TB
+        SUP{"supervisor<br/>LLM + rúbrica + guardas"}
+        SUP -->|"faltan reseñas/precios"| RES["researcher<br/>reseñas y precios"]
+        SUP -->|"falta el análisis"| ANA["analyst<br/>sentimiento y estadísticas"]
+        SUP -->|"falta la documentación"| KNO["knowledge<br/>RAG híbrido con citas"]
+        SUP -->|"rúbrica completa"| SYN["synthesizer<br/>respuesta con fuentes [n]"]
+        RES --> SUP
+        ANA --> SUP
+        KNO --> SUP
+        SYN --> SUP
+        SUP -->|"FINISH"| FIN(("fin"))
+    end
+
+    O -->|"agrega el turno a la conversación<br/>sin deliver_to"| D([END · DONE])
+    O -->|"con deliver_to"| V{{"approve_delivery<br/>interrupt() con el borrador"}}
+    V -->|"aprobada"| M["send_report<br/>efecto externo: email"]
+    V -->|"rechazada"| D2([END · DONE sin enviar])
+    M --> D3([END · DONE enviado])
+    classDef hitl fill:#fff3cd,stroke:#c99a06,color:#333
+    classDef rag fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    class E,V hitl
+    class KNO rag

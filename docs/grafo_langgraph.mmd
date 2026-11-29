@@ -1,0 +1,44 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	assess_risk(assess_risk)
+	approve_execution(approve_execution)
+	approve_delivery(approve_delivery)
+	send_report(send_report)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> assess_risk;
+	approve_delivery -.-> __end__;
+	approve_delivery -.-> send_report;
+	approve_execution -.-> __end__;
+	approve_execution -.-> run_orchestrator\3a__start__;
+	assess_risk -.-> approve_execution;
+	assess_risk -.-> run_orchestrator\3a__start__;
+	run_orchestrator\3a__end__ -.-> __end__;
+	run_orchestrator\3a__end__ -.-> approve_delivery;
+	send_report --> __end__;
+	subgraph run_orchestrator
+	run_orchestrator\3a__start__(<p>__start__</p>)
+	run_orchestrator\3asupervisor(supervisor)
+	run_orchestrator\3aresearcher(researcher)
+	run_orchestrator\3aanalyst(analyst)
+	run_orchestrator\3aknowledge(knowledge)
+	run_orchestrator\3asynthesizer(synthesizer)
+	run_orchestrator\3a__end__(<p>__end__</p>)
+	run_orchestrator\3a__start__ --> run_orchestrator\3asupervisor;
+	run_orchestrator\3aanalyst --> run_orchestrator\3asupervisor;
+	run_orchestrator\3aknowledge --> run_orchestrator\3asupervisor;
+	run_orchestrator\3aresearcher --> run_orchestrator\3asupervisor;
+	run_orchestrator\3asupervisor -. &nbsp;FINISH&nbsp; .-> run_orchestrator\3a__end__;
+	run_orchestrator\3asupervisor -.-> run_orchestrator\3aanalyst;
+	run_orchestrator\3asupervisor -.-> run_orchestrator\3aknowledge;
+	run_orchestrator\3asupervisor -.-> run_orchestrator\3aresearcher;
+	run_orchestrator\3asupervisor -.-> run_orchestrator\3asynthesizer;
+	run_orchestrator\3asynthesizer --> run_orchestrator\3asupervisor;
+	end
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

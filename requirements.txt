@@ -1,0 +1,30 @@
+# Runtime dependencies, pinned to the versions the system was tested with (Python 3.12+).
+# Install:  pip install -r requirements.txt        (tests and the local Phoenix: requirements-dev.txt)
+
+# API, queue and state
+fastapi==0.162.2
+uvicorn==0.54.0
+redis==8.1.0
+httpx==0.28.1
+pydantic==2.14.2
+python-dotenv==1.2.4
+
+# Multi-agent system (LangGraph) and LLMs
+langgraph==1.2.20
+langgraph-checkpoint==4.3.1
+langchain-core==1.7.3
+langchain-google-genai==4.4.2
+# langchain-openai==1.7.3 / langchain-anthropic==1.7.7: only if LLM_PROVIDER=openai / anthropic
+
+# Optional: the official Redis checkpointer (CHECKPOINTER=langgraph-redis, needs Redis 8 / Redis Stack)
+langgraph-checkpoint-redis==0.6.0
+
+# RAG: chunking, lexical search and vector stores (Chroma by default, Pinecone with VECTOR_STORE=pinecone)
+langchain-text-splitters==1.1.3
+rank-bm25==0.2.2
+chromadb-client==1.5.9          # HTTP client only: the server runs in its own container
+pinecone[asyncio]==10.3.0
+
+# Observability (Arize Phoenix via OpenTelemetry + OpenInference)
+arize-phoenix-otel==0.17.3
+openinference-instrumentation-langchain==0.1.82
