@@ -279,7 +279,7 @@ Además, `scripts/load_test.py` manda 5 preguntas concurrentes y pide a Phoenix 
 
 ### Resultados con Gemini
 
-Corrida del 29/11/2026 con Gemini (plan gratuito): supervisor `gemini-3.8-flash`, especialistas `gemini-flash-lite-latest`, embeddings `gemini-embedding-001` en Chroma. **43/43 verificaciones** OK, contra la API y contra Phoenix. El informe completo, con preguntas, respuestas, fuentes y trace ids, está en [`results/scenarios.md`](results/scenarios.md).
+Corrida del 29/11/2026 con Gemini (plan gratuito): supervisor configurado con `gemini-3.8-flash`, especialistas con `gemini-flash-lite-latest`, embeddings `gemini-embedding-001` en Chroma. En esta corrida la cuota gratuita de `gemini-3.8-flash` estaba agotada: el supervisor recibió 429 y **el fallback lo resolvió con `gemini-flash-lite-latest`**, que es el único modelo que aparece en *Top models* de Phoenix (captura 5). **43/43 verificaciones** OK, contra la API y contra Phoenix. El informe completo, con preguntas, respuestas, fuentes y trace ids, está en [`results/scenarios.md`](results/scenarios.md).
 
 | # | Escenario | Flujo del supervisor | Fuentes citadas | Spans | Tokens in / out | Costo |
 |---|---|---|---|---|---|---|
@@ -298,6 +298,7 @@ Corrida del 29/11/2026 con Gemini (plan gratuito): supervisor `gemini-3.8-flash`
 - **El ruteo ahorra.** Una pregunta solo de documentación cuesta unos US$ 0,003, y una que además necesita reseñas y precios, unos US$ 0,011: casi 4 veces más. Si el supervisor mandara todo a todos los especialistas, cada pregunta pagaría el precio caro. El producto inexistente sale US$ 0,001 porque la guarda lo manda directo al sintetizador.
 - **La memoria de la conversación funciona y es barata.** El 2.º turno ("¿y si los compro en AudioWorld...?") no nombra el producto, y aun así el documentalista buscó la política de devoluciones correcta. Los 3 turnos previos de contexto solo suman unos 700 tokens de entrada.
 - **Los escenarios con investigador y analista (3 y 5) son los que más tokens de entrada consumen** (~18-20 mil). Con `python scripts/token_breakdown.py` se ve el reparto por agente; una mejora posible es resumir las reseñas antes de pasárselas al analista y al sintetizador.
+- **Errores en las trazas:** Phoenix marca en rojo toda traza con *algún* span con error. Además del timeout, son llamadas a Gemini que devolvieron 429/503 y se resolvieron con el reintento o el modelo de respaldo: los 7 escenarios terminaron bien.
 - **Latencia:** el p50 de las trazas es de **30 s**. El p95 (500 s) está inflado por esta corrida: la notebook se suspendió en medio de dos escenarios y el plan gratuito agrega esperas por el límite de llamadas por minuto (12/min). Sin suspensiones, las preguntas de documentación tardan ~30 s y las de mercado, entre 60 y 100 s.
 
 ### Capturas de Phoenix
@@ -305,7 +306,7 @@ Corrida del 29/11/2026 con Gemini (plan gratuito): supervisor `gemini-3.8-flash`
 | | |
 |---|---|
 | ![Trazas](screenshots/01-trazas.png) | ![Traza del RAG](screenshots/02-traza-rag.png) |
-| Las trazas de los escenarios, con latencia, tokens y costo | Una pregunta de documentación: `knowledge → search_knowledge_base → rag.hybrid_search` (RETRIEVER) con los documentos y su puntaje |
+| Las trazas de los escenarios, con latencia, tokens y costo. La traza en rojo es el timeout del escenario 2 durante la suspensión de la notebook; la corrida repetida terminó OK | Una pregunta de documentación: `knowledge → search_knowledge_base → rag.hybrid_search` (RETRIEVER) con los documentos y su puntaje |
 | ![Sesión de una conversación](screenshots/03-sesion-conversacion.png) | ![HITL](screenshots/04-hitl.png) |
 | Las dos preguntas de una conversación en la misma sesión | Tarea crítica: `job.start` hasta la aprobación y `job.resume` después |
 | ![Latencia y costo](screenshots/05-latencia-y-costo.png) | ![Swagger](screenshots/06-swagger.png) |
